@@ -1,31 +1,42 @@
-# Environment — never commit secrets
+# ── Secrets — NEVER commit ───────────────────────────────────────────────
 .env
+.env.*
+!.env.example
 
-# Virtual environment
+# ── Virtual environment ───────────────────────────────────────────────────
 venv/
 .venv/
 env/
 
-# ChromaDB persistence
+# ── ChromaDB persistence ──────────────────────────────────────────────────
 chroma_db/
 
-# Python cache
+# ── Knowledge base (generated — do not commit) ────────────────────────────
+valura_knowledge/
+
+# ── Crawler debug screenshots ─────────────────────────────────────────────
+crawler_*.png
+portfolio_inspect.png
+crawler_debug_*.png
+crawler_dashboard_*.png
+
+# ── Python cache ──────────────────────────────────────────────────────────
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 .Python
 
-# Pytest
+# ── Pytest ────────────────────────────────────────────────────────────────
 .pytest_cache/
 .coverage
 htmlcov/
 
-# IDE
+# ── IDE ───────────────────────────────────────────────────────────────────
 .vscode/
 .idea/
 
-# Build
+# ── Build ─────────────────────────────────────────────────────────────────
 dist/
 build/
 *.egg-info/
