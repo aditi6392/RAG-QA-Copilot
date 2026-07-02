@@ -14,7 +14,7 @@ import streamlit as st
 # Configuration
 # ---------------------------------------------------------------------------
 
-API_BASE = "https://valura-qa-copilot-backend.onrender.com"
+API_BASE = "https://rag-qa-copilot-backend.onrender.com"
 CHAT_URL   = f"{API_BASE}/chat"
 STREAM_URL = f"{API_BASE}/chat/stream"
 HEALTH_URL = f"{API_BASE}/health"
