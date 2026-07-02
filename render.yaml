@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: valura-qa-copilot-backend
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_EMBEDDING_MODEL
+        value: models/gemini-embedding-001
+      - key: OPENAI_API_KEY
+        value: ""
+      - key: CHROMA_PERSIST_DIR
+        value: ./chroma_db
+      - key: CHROMA_COLLECTION_NAME
+        value: qa_copilot
+      - key: CHUNK_SIZE
+        value: "1000"
+      - key: CHUNK_OVERLAP
+        value: "150"
+      - key: RETRIEVAL_TOP_K
+        value: "5"
+      - key: RETRIEVAL_SCORE_THRESHOLD
+        value: "0.3"
+      - key: RETRIEVAL_NORMALIZE_QUERY
+        value: "true"
+      - key: RETRIEVAL_HYBRID
+        value: "false"
+      - key: RETRIEVAL_RERANK
+        value: "false"
