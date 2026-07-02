@@ -1,0 +1,34 @@
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.1
+pydantic>=2.7.4
+pydantic-settings>=2.3.4
+
+# Vector DB
+chromadb>=0.5.3
+
+# LLM providers
+openai>=1.35.3
+google-generativeai>=0.7.2
+
+# Embeddings / document processing
+langchain>=0.2.6
+langchain-community>=0.2.6
+langchain-openai>=0.1.14
+langchain-google-genai>=1.0.6
+langchain-chroma>=0.1.2
+
+# Document loaders
+pypdf>=4.2.0
+python-docx>=1.1.2
+
+# Utilities
+python-dotenv>=1.0.1
+python-multipart>=0.0.9
+httpx>=0.27.0
+tenacity>=8.3.0
+
+# Optional: BM25 hybrid search (lightweight, install separately)
+# rank-bm25>=0.2.2
+
+# Optional: cross-encoder reranking (~500MB with torch, install separately)
+# sentence-transformers>=3.0.1
