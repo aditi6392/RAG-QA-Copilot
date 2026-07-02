@@ -1,20 +1,14 @@
 """
-Valura QA Copilot — Streamlit Chat UI  (v2)
+Valura QA Copilot — Streamlit Chat UI  (v3)
 ============================================
-ChatGPT-style interface with:
-  - Proper Markdown rendering (headings, bold, lists, tables, code)
-  - Structured QA field formatting (each field on its own line)
-  - Copy button + Download Markdown button per response
-  - Code blocks with syntax highlighting
-  - Streaming support with smooth token rendering
-  - Auto-scroll to latest message
-  - Typing animation while waiting
-  - Responsive layout
-  - Professional dark theme
-
-Run:
-    streamlit run ui/chatbot.py
+- Proper Markdown rendering via st.markdown()
+- QA fields: bold label on its own line, value on the next line
+- Working Copy button (base64 JS, no template-literal corruption)
+- Download .md button
+- Streaming, auto-scroll, typing animation
+- ChatGPT-style dark theme
 """
+import base64
 import re
 import time
 import urllib.parse
@@ -410,23 +404,29 @@ def _is_structured(text: str) -> bool:
 
 def _format_markdown(text: str) -> str:
     """
-    Convert raw LLM output to clean Markdown.
-    - Bold and newline each QA field label
-    - Collapse separator lines to <hr>
-    - Collapse excessive blank lines
-    """
-    # Convert ────  separator lines to ---
-    text = re.sub(r'[─\-]{4,}', '\n\n---\n\n', text)
+    Convert raw LLM output to clean, well-spaced Markdown.
 
-    # Bold and newline each field label
+    Rules:
+    - Separator lines (────  or ----) → blank line (no visible HR clutter)
+    - Each QA field label → **Label** on its own line, blank line before it,
+      value continues on the NEXT line (blank line between label and next field)
+    - Collapse 3+ newlines to exactly 2
+    - Strip leading/trailing whitespace
+    """
+    # Remove ──── separator lines entirely (they clutter the output)
+    text = re.sub(r'[─\-]{4,}', '', text)
+
+    # Bold each QA field label and put it on its own line.
+    # Pattern: optional whitespace, then "Label:" at start of line.
+    # Result: blank line + **Label** + newline (value follows on next line).
     for label in _QA_FIELDS:
         text = re.sub(
-            rf'(?m)^\s*({re.escape(label)})\s*:[ \t]*',
-            rf'\n\n**\1:** ',
+            rf'(?m)^\s*{re.escape(label)}\s*:\s*',
+            rf'\n\n**{label}**\n',
             text,
         )
 
-    # Collapse 3+ newlines to 2
+    # Collapse 3+ consecutive newlines to 2
     text = re.sub(r'\n{3,}', '\n\n', text)
     return text.strip()
 
@@ -479,22 +479,29 @@ def _render_bot(content: str, ts: str, intent_label: str = "", sources: list = N
     col1, col2, col_spacer = st.columns([1, 1.4, 6])
 
     with col1:
-        # Copy uses JS clipboard API via a data URI trick
-        escaped = content.replace("`", "\\`").replace("$", "\\$")
+        # Encode content as base64 so no character in the response
+        # (backticks, $, quotes, newlines) can corrupt the JS string.
+        b64 = base64.b64encode(content.encode("utf-8")).decode("ascii")
         copy_js = f"""
-        <button class="action-btn" onclick="
-            navigator.clipboard.writeText(`{escaped}`).then(()=>{{
-                this.textContent='✓ Copied';
-                setTimeout(()=>this.textContent='📋 Copy',2000);
-            }});
-        ">📋 Copy</button>
-        """
+<button class="action-btn" id="cpbtn_{hash(content) & 0xFFFFFF}" onclick="
+    (function(btn){{
+        var raw = atob('{b64}');
+        navigator.clipboard.writeText(raw).then(function(){{
+            btn.textContent = '✓ Copied';
+            setTimeout(function(){{ btn.textContent = '📋 Copy'; }}, 2000);
+        }}, function(){{
+            btn.textContent = '✗ Failed';
+            setTimeout(function(){{ btn.textContent = '📋 Copy'; }}, 2000);
+        }});
+    }})(this)
+">📋 Copy</button>
+"""
         st.markdown(copy_js, unsafe_allow_html=True)
 
     with col2:
-        # Download as .md file
+        # Download as .md file — urllib.parse.quote handles all special chars
         filename = f"valura_qa_{ts.replace(':','')}.md"
-        encoded  = urllib.parse.quote(content)
+        encoded  = urllib.parse.quote(content, safe="")
         dl_link  = (
             f'<a class="action-btn" '
             f'href="data:text/markdown;charset=utf-8,{encoded}" '
